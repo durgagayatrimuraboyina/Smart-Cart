@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartCart | Shop Electronics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eaeded;
+            color: #17212b;
+            font-family: Arial, sans-serif;
+        }
+
+        .store-nav {
+            background: #131921;
+            color: white;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .store-logo {
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .store-logo span {
+            color: #ff9900;
+        }
+
+        .store-nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .store-nav a:hover {
+            color: #ff9900;
+        }
+
+        .cart-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 50px;
+            background: #ff9900;
+            color: #131921;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .secondary-nav {
+            background: #232f3e;
+            padding: 12px 5%;
+        }
+
+        .secondary-nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 25px;
+            font-size: 14px;
+        }
+
+        .secondary-nav a:hover {
+            color: #ff9900;
+        }
+
+        .store-hero {
+            margin: 25px auto;
+            max-width: 1250px;
+            padding: 65px 45px;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #172b43, #304b68);
+            color: white;
+        }
+
+        .store-hero h2 {
+            font-size: clamp(30px, 5vw, 46px);
+            max-width: 650px;
+            margin: 0;
+        }
+
+        .store-hero p {
+            max-width: 600px;
+            line-height: 1.7;
+            color: #dce5ee;
+            margin: 18px 0 28px;
+        }
+
+        .shop-button {
+            display: inline-block;
+            background: #ff9900;
+            color: #131921;
+            padding: 13px 28px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .shop-button:hover {
+            background: #ffb52e;
+        }
+
+        .store-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 15px 20px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .search-section h2 {
+            margin-top: 0;
+            color: #172b43;
+        }
+
+        .store-search {
+            max-width: 700px;
+            margin: 20px auto 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .store-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #cbd5df;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .store-search button {
+            background: #ff9900;
+            color: #131921;
+            border: none;
+            padding: 0 25px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .store-search button:hover {
+            background: #ffb52e;
+        }
+
+        .collection-heading {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 10px 10px 0 0;
+            margin-top: 20px;
+        }
+
+        .collection-heading h2 {
+            margin: 0;
+            color: #172b43;
+        }
+
+        .store-products {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(240px, 1fr)
+            );
+            gap: 22px;
+            padding: 25px 0;
+        }
+
+        .store-product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e0e5e9;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            transition: 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .store-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .store-product-image {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            background: #f7f8fa;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .product-tag {
+            display: inline-block;
+            align-self: flex-start;
+            margin-top: 15px;
+            padding: 6px 11px;
+            border-radius: 4px;
+            background: #fff1d6;
+            color: #a65b00;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .store-product-card h3 {
+            margin: 13px 0 6px;
+            font-size: 20px;
+            color: #172b43;
+        }
+
+        .product-description {
+            color: #667585;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .store-price {
+            font-size: 24px;
+            font-weight: 800;
+            color: #172b43;
+            margin: 12px 0 15px;
+        }
+
+        .store-add-button {
+            display: block;
+            background: #ff9900;
+            color: #131921;
+            text-align: center;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: auto;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .store-add-button:hover {
+            background: #ffb52e;
+        }
+
+        .store-ai-button {
+            display: block;
+            text-align: center;
+            padding: 11px;
+            border: 1px solid #263d56;
+            border-radius: 6px;
+            color: #263d56;
+            margin-top: 10px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .store-ai-button:hover {
+            background: #edf2f7;
+        }
+
+        .store-footer {
+            background: #131921;
+            color: white;
+            padding: 35px 20px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .store-footer p {
+            color: #cbd5df;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 650px) {
+            .store-nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .store-nav a {
+                margin: 8px 12px 0 0;
+            }
+
+            .secondary-nav {
+                line-height: 2.5;
+            }
+
+            .store-hero {
+                margin: 15px;
+                padding: 40px 22px;
+            }
+
+            .store-search {
+                flex-direction: column;
+            }
+
+            .store-search button {
+                padding: 13px;
+            }
+
+            .store-container {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="store-nav">
+
+    <a href="/" class="store-logo">
+        🛒 Smart<span>Cart</span>
+    </a>
+
+    <div>
+        <a href="/">Home</a>
+
+        <a href="{{ url_for('products') }}">Shop</a>
+
+        <a href="{{ url_for('cart') }}">
+            🛒 My Cart
+            <span class="cart-count">{{ cart_count }}</span>
+        </a>
+
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+    </div>
+
+</header>
+
+<nav class="secondary-nav">
+    <a href="/">Home</a>
+    <a href="{{ url_for('products') }}">All Products</a>
+    <a href="{{ url_for('cart') }}">Shopping Cart</a>
+    <a href="{{ url_for('my_orders') }}">My Orders</a>
+</nav>
+
+<section class="store-hero">
+
+    <h2>Upgrade Your Life with Smart Shopping</h2>
+
+    <p>
+        Discover the latest electronics, explore amazing products
+        and enjoy personalized AI-powered recommendations.
+        Everything you need in one place.
+    </p>
+
+    <a href="#products" class="shop-button">
+        Shop Now →
+    </a>
+
+</section>
+
+<main class="store-container">
+
+    <section class="search-section">
+
+        <h2>Find Your Favourite Products</h2>
+
+        <p>Search our collection and discover something amazing.</p>
+
+        <form method="GET"
+              action="{{ url_for('products') }}"
+              class="store-search">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search smartphones, laptops, headphones..."
+                value="{{ search_query }}">
+
+            <button type="submit">Search</button>
+
+        </form>
+
+    </section>
+
+    <section id="products">
+
+        <div class="collection-heading">
+            <h2>Explore Our Collection</h2>
+            <p>Find the right technology for your everyday needs.</p>
+        </div>
+
+        <div class="store-products">
+
+            {% for product in products %}
+
+            <div class="store-product-card">
+
+                {% if product.name == 'Smartphone' %}
+
+                    <img
+                        class="store-product-image"
+                        src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"
+                        alt="Smartphone">
+
+                    <span class="product-tag">POPULAR</span>
+
+                {% elif product.name == 'Laptop' %}
+
+                    <img
+                        class="store-product-image"
+                        src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600"
+                        alt="Laptop">
+
+                    <span class="product-tag">BEST SELLER</span>
+
+                {% elif product.name == 'Headphones' %}
+
+                    <img
+                        class="store-product-image"
+                        src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"
+                        alt="Headphones">
+
+                    <span class="product-tag">TRENDING</span>
+
+                {% else %}
+
+                    <div class="store-product-image"
+                         style="display:flex;align-items:center;justify-content:center;font-size:65px;">
+                        🛍️
+                    </div>
+
+                    <span class="product-tag">NEW PRODUCT</span>
+
+                {% endif %}
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="product-description">
+                    Quality electronics for everyday use.
+                    Shop smart with SmartCart.
+                </p>
+
+                <div class="store-price">
+                    ₹{{ product.price }}
+                </div>
+
+                <a class="store-add-button"
+                   href="{{ url_for('add_to_cart', product_id=product.id) }}">
+                    🛒 Add to Cart
+                </a>
+
+                <a class="store-ai-button"
+                   href="{{ url_for('recommendations', product_id=product.id) }}">
+                    ✨ AI Recommendations
+                </a>
+
+            </div>
+
+            {% else %}
+
+                <p style="text-align:center;background:white;padding:25px;">
+                    No products found. Try another search.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="store-footer">
+
+    <h2>🛒 SmartCart</h2>
+
+    <p>Smart Shopping. Smarter Decisions.</p>
+
+    <p>AI-Powered E-Commerce Platform</p>
+
+    <p>© 2026 SmartCart. All Rights Reserved.</p>
+
+</footer>
+
+</body>
+</html>

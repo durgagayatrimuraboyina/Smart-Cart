@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart | Edge Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f8f4;
+            font-family: Arial, sans-serif;
+            color: #24352a;
+        }
+
+        header {
+            background: #176b45;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: #d9f5e4;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 29px;
+            margin-bottom: 8px;
+            color: #176b45;
+        }
+
+        .page-heading p {
+            color: #64756a;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #26965e;
+        }
+
+        .summary-card h3 {
+            font-size: 15px;
+            color: #68776c;
+            margin: 0 0 12px;
+        }
+
+        .summary-card .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #176b45;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .panel h3 {
+            color: #176b45;
+            margin-top: 0;
+        }
+
+        .device-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: #f0f8f2;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #587060;
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #176b45;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5ece6;
+            text-align: center;
+        }
+
+        tr:hover td {
+            background: #f5faf6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .alert-box {
+            background: #fff7ed;
+            border-left: 5px solid #f59e0b;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 7px;
+            color: #92400e;
+        }
+
+        .success-box {
+            background: #ecfdf3;
+            border-left: 5px solid #22a05a;
+            padding: 16px;
+            border-radius: 7px;
+            color: #166534;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .action-button:hover {
+            background: #105335;
+        }
+
+        .secondary-button {
+            background: #e0f2e5;
+            color: #176b45;
+        }
+
+        .secondary-button:hover {
+            background: #c8e8d2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #718078;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .page-heading h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🛒 SmartCart</h1>
+        <p>Edge Computing & Local Inventory Monitoring</p>
+    </div>
+    <div>Admin Panel</div>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h2>Edge Device Monitoring</h2>
+        <p>Monitor inventory locally and identify products that need restocking.</p>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Total Products Monitored</h3>
+            <div class="number">{{ inventory_items|length }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Low Stock Alerts</h3>
+            <div class="number">{{ alerts|length }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Monitoring Status</h3>
+            <div class="number" style="font-size:22px;">Active</div>
+        </div>
+
+    </div>
+
+    <section class="panel">
+        <h3>Device Information</h3>
+
+        <div class="device-info">
+
+            <div class="info-item">
+                <strong>EDGE DEVICE</strong>
+                {{ device_name }}
+            </div>
+
+            <div class="info-item">
+                <strong>MONITORING TIME</strong>
+                {{ monitoring_time }}
+            </div>
+
+            <div class="info-item">
+                <strong>MONITORING MODE</strong>
+                Local Inventory Monitoring
+            </div>
+
+        </div>
+    </section>
+
+    <section class="panel">
+
+        <h3>📦 Product Stock Details</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Available Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Edge Device Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in inventory_items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.stock }}</td>
+                        <td>{{ item.reorder_level }}</td>
+                        <td>
+                            {% if item.stock <= item.reorder_level %}
+                                <span class="status low">
+                                    LOW STOCK ALERT
+                                </span>
+                            {% else %}
+                                <span class="status available">
+                                    Stock Available
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No inventory products found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>🚨 Edge Device Report</h3>
+
+        {% if alerts %}
+            {% for alert in alerts %}
+                <div class="alert-box">
+                    ⚠️ {{ alert }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="success-box">
+                ✓ All products have sufficient stock.
+            </div>
+        {% endif %}
+
+    </section>
+
+    <div class="button-group">
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="action-button">
+            ← Admin Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_inventory') }}"
+           class="action-button secondary-button">
+            Manage Inventory
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    SmartCart | AI-Powered E-Commerce with Edge Intelligence
+</footer>
+
+</body>
+</html>

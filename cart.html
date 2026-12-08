@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart | Shopping Cart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eaf2f8, #f8fafc);
+            color: #202b36;
+        }
+
+        .cart-header {
+            background: #131921;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        .cart-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .cart-header span {
+            color: #ffb84d;
+        }
+
+        .cart-header p {
+            margin-bottom: 0;
+            color: #d1d5db;
+        }
+
+        .cart-container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .cart-panel,
+        .summary-panel {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(15, 40, 55, 0.08);
+        }
+
+        .cart-panel h2,
+        .summary-panel h2 {
+            margin-top: 0;
+            color: #123b4a;
+        }
+
+        .cart-item {
+            padding: 22px 0;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .cart-item h3 {
+            margin-top: 0;
+            font-size: 21px;
+            color: #123b4a;
+        }
+
+        .cart-item p {
+            color: #64748b;
+            margin: 10px 0;
+        }
+
+        .item-subtotal {
+            color: #15966c !important;
+            font-weight: bold;
+        }
+
+        .cart-button {
+            display: inline-block;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #ff9900;
+            color: #17202a;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 6px 5px 6px 0;
+            font-size: 14px;
+        }
+
+        .cart-button:hover {
+            background: #e68a00;
+        }
+
+        .remove-button {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .remove-button:hover {
+            background: #fecaca;
+        }
+
+        .summary-panel {
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .summary-total {
+            font-size: 21px;
+            font-weight: bold;
+            color: #123b4a;
+        }
+
+        .place-order {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #ff9900;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .place-order:hover {
+            background: #e68a00;
+        }
+
+        .cart-links {
+            margin-top: 22px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 10px;
+        }
+
+        .empty-cart .icon {
+            font-size: 55px;
+        }
+
+        .cart-footer {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 750px) {
+            .cart-container {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="cart-header">
+        <h1>Smart<span>Cart</span></h1>
+        <p>Your Shopping Cart</p>
+    </header>
+
+    <main class="cart-container">
+
+        <section class="cart-panel">
+            <h2>🛒 Your Cart Items</h2>
+
+            {% if cart_items %}
+
+                {% for item in cart_items %}
+
+                    <div class="cart-item">
+
+                        <h3>{{ item.name }}</h3>
+
+                        <p>Price: ₹{{ item.price }}</p>
+
+                        <p>Quantity: {{ item.quantity }}</p>
+
+                        <p class="item-subtotal">
+                            Subtotal: ₹{{ item.price * item.quantity }}
+                        </p>
+
+                        <a href="{{ url_for('remove_from_cart', product_id=item.id) }}"
+                           class="cart-button remove-button">
+                            Remove Item
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-cart">
+                    <div class="icon">🛍️</div>
+                    <h2>Your cart is empty!</h2>
+                    <p>Discover amazing products and add them to your cart.</p>
+
+                    <a href="{{ url_for('products') }}"
+                       class="cart-button">
+                        Start Shopping
+                    </a>
+                </div>
+
+            {% endif %}
+
+            <div class="cart-links">
+
+                <a href="{{ url_for('products') }}"
+                   class="cart-button">
+                    ← Continue Shopping
+                </a>
+
+                <a href="{{ url_for('home') }}"
+                   class="cart-button">
+                    Back to Home
+                </a>
+
+                {% if cart_items %}
+                    <a href="{{ url_for('clear_cart') }}"
+                       class="cart-button remove-button">
+                        Clear Cart
+                    </a>
+                {% endif %}
+
+            </div>
+        </section>
+
+        {% if cart_items %}
+
+            <aside class="summary-panel">
+
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Items</span>
+                    <strong>{{ cart_items|length }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <strong>Free</strong>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span>₹{{ total_amount }}</span>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('place_order') }}">
+
+                    <button type="submit" class="place-order">
+                        Place Order →
+                    </button>
+
+                </form>
+
+                <p style="text-align:center; color:#64748b; font-size:13px;">
+                    Thank you for shopping with SmartCart!
+                </p>
+
+            </aside>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="cart-footer">
+        <h3>SmartCart</h3>
+        <p>AI-Powered E-Commerce Platform</p>
+        <p>© 2026 SmartCart. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

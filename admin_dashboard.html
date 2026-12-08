@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartCart | Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #243447;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-header {
+            background: linear-gradient(120deg, #102f40, #176477);
+            color: white;
+            padding: 28px 6%;
+        }
+
+        .admin-header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .admin-header p {
+            color: #d8edf2;
+        }
+
+        .dashboard {
+            width: 90%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .section-title {
+            color: #173b4c;
+            margin: 30px 0 18px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,.05);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            margin: 0 0 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            margin: 0;
+            color: #123b4a;
+            overflow-wrap: anywhere;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-top: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,.04);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #173b4c;
+        }
+
+        /* CSS CHARTS */
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .chart-box {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            background: #fbfdff;
+        }
+
+        .chart-box h3 {
+            text-align: center;
+            color: #334155;
+            margin-top: 0;
+        }
+
+        .chart-note {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .sales-number {
+            text-align: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: #0f9488;
+            margin: 25px 0;
+        }
+
+        .sales-track {
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .sales-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #14b8a6, #0f766e);
+            border-radius: 20px;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 16px;
+            height: 240px;
+            padding: 20px 10px 0;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .bar-item {
+            flex: 1;
+            max-width: 110px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .bar-value {
+            font-weight: bold;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .bar {
+            width: 65%;
+            min-height: 4px;
+            border-radius: 7px 7px 0 0;
+        }
+
+        .stock-bar {
+            background: linear-gradient(#38bdf8, #2874a6);
+        }
+
+        .demand-bar {
+            background: linear-gradient(#2dd4bf, #0f9488);
+        }
+
+        .bar-label {
+            font-size: 12px;
+            text-align: center;
+            color: #475569;
+            overflow-wrap: anywhere;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e5eaf0;
+            text-align: center;
+        }
+
+        th {
+            background: #eaf2f6;
+            color: #173b4c;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .alert-panel {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .forecast-panel {
+            border-left: 5px solid #14b8a6;
+        }
+
+        .edge-panel {
+            border-left: 5px solid #2874a6;
+        }
+
+        .warning-text {
+            color: #c2410c;
+            font-weight: bold;
+        }
+
+        .success-text {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .admin-button {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 9px;
+            background: #123b4a;
+            color: white;
+            font-weight: bold;
+        }
+
+        .admin-button:hover {
+            background: #176477;
+        }
+
+        .logout-button {
+            background: #c2413b;
+        }
+
+        .logout-button:hover {
+            background: #a52f2a;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 850px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 520px) {
+            .dashboard {
+                width: 92%;
+            }
+
+            .overview-grid,
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-header h1 {
+                font-size: 24px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <h1>SMARTCART</h1>
+    <p>AI-Powered E-Commerce Management System</p>
+    <h3>Welcome, {{ session.get('admin_username') }}!</h3>
+</header>
+
+<main class="dashboard">
+
+    <h2 class="section-title">Business Overview</h2>
+
+    <section class="overview-grid">
+
+        <div class="stat-card">
+            <p>Total Customers</p>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Orders</p>
+            <h2>{{ total_orders }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Sales</p>
+            <h2>₹{{ "%.2f"|format(total_sales) }}</h2>
+        </div>
+
+    </section>
+
+    <!-- ANALYTICS -->
+
+    <section class="panel">
+
+        <h2>SmartCart Analytics Dashboard</h2>
+
+        <p>Visual analysis of sales, inventory and predicted demand.</p>
+
+        <div class="chart-grid">
+
+            <!-- SALES CHART -->
+
+            <div class="chart-box">
+
+                <h3>Total Sales Overview</h3>
+
+                <div class="sales-number">
+                    ₹{{ "%.2f"|format(total_sales) }}
+                </div>
+
+                <div class="sales-track">
+                    <div class="sales-fill"></div>
+                </div>
+
+                <p class="chart-note">
+                    Total revenue generated from customer orders
+                </p>
+
+            </div>
+
+            <!-- STOCK CHART -->
+
+            <div class="chart-box">
+
+                <h3>Product Stock Comparison</h3>
+
+                <div class="bar-chart">
+
+                    {% for item in demand_predictions %}
+
+                    <div class="bar-item">
+
+                        <span class="bar-value">
+                            {{ item.current_stock }}
+                        </span>
+
+                        <div class="bar stock-bar"
+                             style="height: {{ (item.current_stock / 100 * 100)|round|int if item.current_stock < 100 else 100 }}%;">
+                        </div>
+
+                        <span class="bar-label">
+                            {{ item.product }}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <p class="chart-note">
+                    Available stock for each product
+                </p>
+
+            </div>
+
+            <!-- DEMAND CHART -->
+
+            <div class="chart-box">
+
+                <h3>AI Demand Forecast</h3>
+
+                <div class="bar-chart">
+
+                    {% for item in demand_predictions %}
+
+                    <div class="bar-item">
+
+                        <span class="bar-value">
+                            {{ item.total_demand }}
+                        </span>
+
+                        <div class="bar demand-bar"
+                             style="height: {{ (item.total_demand / 120 * 100)|round|int if item.total_demand < 120 else 100 }}%;">
+                        </div>
+
+                        <span class="bar-label">
+                            {{ item.product }}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <p class="chart-note">
+                    Predicted demand for the next 7 days
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="legend">
+
+            <span>
+                <i class="legend-dot" style="background:#2874a6;"></i>
+                Available Stock
+            </span>
+
+            <span>
+                <i class="legend-dot" style="background:#0f9488;"></i>
+                Predicted Demand
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- LOW STOCK -->
+
+    <section class="panel alert-panel">
+
+        <h2>Low Stock Alerts ({{ low_stock_count }})</h2>
+
+        {% if low_stock_products %}
+
+            <p class="warning-text">
+                Some products need restocking!
+            </p>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <tr>
+                        <th>Product</th>
+                        <th>Available Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                    </tr>
+
+                    {% for item in low_stock_products %}
+
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.stock }}</td>
+                        <td>{{ item.reorder_level }}</td>
+                        <td class="warning-text">Restock Needed</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="success-text">
+                All products have sufficient stock.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- AI FORECAST -->
+
+    <section class="panel forecast-panel">
+
+        <h2>AI-Based Demand Forecasting</h2>
+
+        <p>
+            Predicted product demand for the next 7 days
+            using Machine Learning (Linear Regression).
+        </p>
+
+        <p style="color:#64748b;">
+            Note: Current forecasts use simulated sales data for demonstration.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Daily Predictions</th>
+                    <th>Total Demand</th>
+                    <th>Current Stock</th>
+                    <th>Additional Stock Needed</th>
+                </tr>
+
+                {% for item in demand_predictions %}
+
+                <tr>
+
+                    <td>{{ item.product }}</td>
+
+                    <td>
+                        {{ item.daily_predictions | join(', ') }}
+                    </td>
+
+                    <td>
+                        <strong>{{ item.total_demand }}</strong>
+                    </td>
+
+                    <td>{{ item.current_stock }}</td>
+
+                    <td>
+
+                        {% if item.additional_stock_needed > 0 %}
+
+                            <span class="warning-text">
+                                {{ item.additional_stock_needed }} units
+                            </span>
+
+                        {% else %}
+
+                            <span class="success-text">
+                                Sufficient Stock
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- EDGE COMPUTING -->
+
+    <section class="panel edge-panel">
+
+        <h2>Edge Computing - Local Inventory Monitoring</h2>
+
+        <p>
+            Monitor local inventory, detect low-stock products
+            and generate restocking alerts using the SmartCart Edge Device.
+        </p>
+
+        <a href="{{ url_for('admin_edge_monitor') }}"
+           class="admin-button">
+            Open Edge Inventory Monitor
+        </a>
+
+    </section>
+
+    <!-- ADMIN MANAGEMENT -->
+
+    <section class="panel">
+
+        <h2>Admin Management</h2>
+
+        <div class="action-grid">
+
+            <a href="{{ url_for('admin_orders') }}"
+               class="admin-button">
+                Manage Customer Orders
+            </a>
+
+            <a href="{{ url_for('admin_inventory') }}"
+               class="admin-button">
+                Manage Inventory
+            </a>
+
+            <a href="{{ url_for('admin_logout') }}"
+               class="admin-button logout-button">
+                Admin Logout
+            </a>
+
+            <a href="{{ url_for('home') }}"
+               class="admin-button">
+                Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    SmartCart Admin Dashboard | AI-Powered E-Commerce
+</footer>
+
+</body>
+</html>

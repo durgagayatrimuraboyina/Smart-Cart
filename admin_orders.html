@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartCart - Manage Orders</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SmartCart</h1>
+        <p>Admin Order Management</p>
+        <h3>Welcome, {{ session.get('admin_username') }}!</h3>
+    </header>
+
+    <section class="hero">
+
+        <div class="product-card">
+
+            <h2>All Customer Orders</h2>
+
+            {% if order_rows %}
+
+                {% for row in order_rows %}
+
+                    <div class="product-card">
+
+                        <h3>Order #{{ row["order"].id }}</h3>
+
+                        {% if row["customer"] %}
+                            <p>Customer: {{ row["customer"].username }}</p>
+                            <p>Email: {{ row["customer"].email }}</p>
+                        {% else %}
+                            <p>Customer information unavailable.</p>
+                        {% endif %}
+
+                        <h4>Ordered Products</h4>
+
+                        {% for item in row["items"] %}
+
+                            <p>
+                                {{ item["name"] }}
+                                - ₹{{ item["price"] }}
+                                × {{ item.get("quantity", 1) }}
+                            </p>
+
+                        {% endfor %}
+
+                        <h3>
+                            Total: ₹{{ row["order"].total_amount }}
+                        </h3>
+
+                        <p>
+                            Order Date:
+                            {{ row["order"].order_date.strftime('%d-%m-%Y %I:%M %p') }}
+                        </p>
+
+                        <p>
+                            Current Status:
+                            <strong>{{ row["order"].status }}</strong>
+                        </p>
+
+                        <form method="POST"
+                              action="{{ url_for('update_order_status', order_id=row['order'].id) }}">
+
+                            <label>Update Order Status:</label>
+
+                            <select name="status" required>
+
+                                <option value="Placed"
+                                    {% if row["order"].status == 'Placed' %}selected{% endif %}>
+                                    Placed
+                                </option>
+
+                                <option value="Processing"
+                                    {% if row["order"].status == 'Processing' %}selected{% endif %}>
+                                    Processing
+                                </option>
+
+                                <option value="Shipped"
+                                    {% if row["order"].status == 'Shipped' %}selected{% endif %}>
+                                    Shipped
+                                </option>
+
+                                <option value="Delivered"
+                                    {% if row["order"].status == 'Delivered' %}selected{% endif %}>
+                                    Delivered
+                                </option>
+
+                            </select>
+
+                            <br><br>
+
+                            <button type="submit" class="shop-button">
+                                Update Status
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No customer orders available.</p>
+
+            {% endif %}
+
+            <br>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="shop-button">
+                Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_logout') }}"
+               class="shop-button">
+                Admin Logout
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

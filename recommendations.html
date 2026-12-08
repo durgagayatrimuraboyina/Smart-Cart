@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Recommendations - SmartCart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .recommendation-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .recommendation-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 22px;
+            margin: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            display: inline-block;
+            width: 230px;
+            vertical-align: top;
+        }
+
+        .product-card h3 {
+            color: #176b45;
+        }
+
+        .ai-label {
+            color: #176b45;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-button {
+            display: inline-block;
+            background: #176b45;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .recommendation-button:hover {
+            background: #104d31;
+        }
+
+        .recommended-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .no-results {
+            color: #777;
+            margin: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="recommendation-container">
+
+        <div class="recommendation-heading">
+            <h1>SmartCart AI Recommendations</h1>
+
+            <p class="ai-label">
+                Machine Learning Based Product Suggestions
+            </p>
+        </div>
+
+        <h2>Selected Product</h2>
+
+        <div class="product-card">
+            <h3>{{ selected_product.name }}</h3>
+
+            <p>Price: ₹{{ selected_product.price }}</p>
+
+            <p>Available Stock: {{ selected_product.stock }}</p>
+        </div>
+
+        <div class="recommended-section">
+
+            <h2>Recommended Products for You</h2>
+
+            <p>
+                Our AI model suggests these products based on
+                product similarity.
+            </p>
+
+            {% if recommended_products %}
+
+                {% for product in recommended_products %}
+
+                    <div class="product-card">
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p>Price: ₹{{ product.price }}</p>
+
+                        <p>Available Stock: {{ product.stock }}</p>
+
+                        {% if product.stock > 0 %}
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
+                               class="recommendation-button">
+                                Add to Cart
+                            </a>
+                        {% else %}
+                            <p>Out of Stock</p>
+                        {% endif %}
+
+                        <br>
+
+                        <a href="{{ url_for('recommendations', product_id=product.id) }}"
+                           class="recommendation-button">
+                            Explore Similar
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="no-results">
+                    No similar products found.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <div style="text-align:center; margin-top:30px;">
+
+            <a href="{{ url_for('products') }}"
+               class="recommendation-button">
+                Back to Products
+            </a>
+
+            <a href="{{ url_for('cart') }}"
+               class="recommendation-button">
+                View Cart
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

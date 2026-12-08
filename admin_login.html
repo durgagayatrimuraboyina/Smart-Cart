@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart - Admin Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>SmartCart</h1>
+        <p>Administrator Login</p>
+    </header>
+
+    <section class="hero">
+
+        <div class="product-card">
+
+            <h2>Admin Login</h2>
+
+            {% if message %}
+                <p>{{ message }}</p>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('admin_login') }}">
+
+                <p>Username</p>
+
+                <input type="text"
+                       name="username"
+                       placeholder="Enter admin username"
+                       required>
+
+                <p>Password</p>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Enter admin password"
+                       required>
+
+                <br><br>
+
+                <button type="submit" class="shop-button">
+                    Login as Admin
+                </button>
+
+            </form>
+
+            <br>
+
+            <a href="{{ url_for('home') }}"
+               class="shop-button">
+                Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

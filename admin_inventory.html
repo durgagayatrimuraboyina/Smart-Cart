@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartCart | Inventory Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #243447;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: linear-gradient(120deg, #102f40, #176477);
+            color: white;
+            padding: 28px 6%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #d8edf2;
+            margin-bottom: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .page-heading {
+            color: #173b4c;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,.04);
+        }
+
+        .summary-card p {
+            color: #64748b;
+            margin: 0 0 12px;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            font-size: 30px;
+            color: #123b4a;
+        }
+
+        .summary-card.low h2 {
+            color: #dc542f;
+        }
+
+        .summary-card.good h2 {
+            color: #15803d;
+        }
+
+        .inventory-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,.04);
+            margin-top: 25px;
+        }
+
+        .inventory-panel h2 {
+            margin-top: 0;
+            color: #173b4c;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+            margin-top: 20px;
+        }
+
+        .inventory-table th {
+            background: #eaf2f6;
+            color: #173b4c;
+            padding: 16px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .inventory-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #e5eaf0;
+            text-align: center;
+        }
+
+        .inventory-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .product-name {
+            font-weight: bold;
+            color: #173b4c;
+        }
+
+        .stock-number {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .low-stock {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .normal-stock {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .stock-form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stock-input {
+            width: 85px;
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .stock-input:focus {
+            outline: 2px solid #38bdf8;
+            border-color: #2874a6;
+        }
+
+        .update-button {
+            background: #176477;
+            color: white;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .update-button:hover {
+            background: #102f40;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .action-button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            background: #123b4a;
+            color: white;
+            font-weight: bold;
+        }
+
+        .action-button:hover {
+            background: #176477;
+        }
+
+        .logout-button {
+            background: #c2413b;
+        }
+
+        .logout-button:hover {
+            background: #a52f2a;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 750px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .inventory-panel {
+                padding: 16px;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SMARTCART</h1>
+    <p>AI-Powered E-Commerce | Inventory Management</p>
+</header>
+
+<main class="container">
+
+    <h2 class="page-heading">Inventory Overview</h2>
+
+    <p class="description">
+        Monitor product availability, manage stock levels
+        and identify products that need restocking.
+    </p>
+
+    <!-- INVENTORY SUMMARY -->
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <p>Total Products</p>
+            <h2>{{ inventory_items|length }}</h2>
+        </div>
+
+        <div class="summary-card low">
+            <p>Low Stock Products</p>
+            <h2>{{ low_stock_count }}</h2>
+        </div>
+
+        <div class="summary-card good">
+            <p>Products In Stock</p>
+            <h2>{{ inventory_items|length - low_stock_count }}</h2>
+        </div>
+
+    </section>
+
+    <!-- PRODUCT STOCK DETAILS -->
+
+    <section class="inventory-panel">
+
+        <h2>Product Stock Details</h2>
+
+        <p class="description">
+            Update available stock quantities for each product.
+        </p>
+
+        {% if inventory_items %}
+
+        <div class="table-wrapper">
+
+            <table class="inventory-table">
+
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Product Name</th>
+                        <th>Price</th>
+                        <th>Available Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                        <th>Update Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in inventory_items %}
+
+                    <tr>
+
+                        <td>{{ item.product_id }}</td>
+
+                        <td class="product-name">
+                            {{ item.product_name }}
+                        </td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(item.price) }}
+                        </td>
+
+                        <td class="stock-number">
+                            {{ item.stock }}
+                        </td>
+
+                        <td>
+                            {{ item.reorder_level }}
+                        </td>
+
+                        <td>
+
+                            {% if item.stock <= item.reorder_level %}
+
+                                <span class="status low-stock">
+                                    Low Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="status normal-stock">
+                                    In Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <form
+                                class="stock-form"
+                                method="POST"
+                                action="{{ url_for('update_stock', product_id=item.product_id) }}"
+                            >
+
+                                <input
+                                    type="number"
+                                    name="stock"
+                                    min="0"
+                                    value="{{ item.stock }}"
+                                    class="stock-input"
+                                    required
+                                    aria-label="New stock quantity for {{ item.product_name }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="update-button"
+                                >
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="empty-message">
+                No inventory products are available.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- NAVIGATION -->
+
+    <section class="inventory-panel">
+
+        <h2>Admin Navigation</h2>
+
+        <div class="action-buttons">
+
+            <a
+                href="{{ url_for('admin_dashboard') }}"
+                class="action-button"
+            >
+                Back to Dashboard
+            </a>
+
+            <a
+                href="{{ url_for('admin_logout') }}"
+                class="action-button logout-button"
+            >
+                Admin Logout
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    SmartCart Inventory Management System
+</footer>
+
+</body>
+</html>
