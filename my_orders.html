@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart - My Orders</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>SmartCart</h1>
+        <p>My Orders</p>
+    </header>
+
+    <section class="hero">
+
+        <div class="product-card">
+
+            <h2>Your Order History</h2>
+
+            {% if orders %}
+
+                {% for order in orders %}
+
+                    <div class="product-card">
+
+                        <h3>Order #{{ order.id }}</h3>
+
+                        <p>
+                            Total Amount: ₹{{ order.total_amount }}
+                        </p>
+
+                        <p>
+                            Order Status: {{ order.status }}
+                        </p>
+
+                        <p>
+                            Order Date:
+                            {{ order.order_date.strftime('%d-%m-%Y %I:%M %p') }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>You have not placed any orders yet.</p>
+
+            {% endif %}
+
+            <br>
+
+            <a href="{{ url_for('products') }}"
+               class="shop-button">
+                Continue Shopping
+            </a>
+
+            <a href="{{ url_for('home') }}"
+               class="shop-button">
+                Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>
